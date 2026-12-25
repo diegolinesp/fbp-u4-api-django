@@ -131,4 +131,5 @@ REST_FRAMEWORK = {
     # Solo se acepta JSON en el cuerpo de las peticiones
     'DEFAULT_PARSER_CLASSES': ['rest_framework.parsers.JSONParser'],
     'EXCEPTION_HANDLER': 'config.exceptions.api_exception_handler',
+    'TEST_REQUEST_DEFAULT_FORMAT': 'json',
 }
