@@ -1,3 +1,13 @@
-from django.shortcuts import render
+from rest_framework import viewsets
 
-# Create your views here.
+from .models import User
+from .pagination import UserPagination
+from .serializers import UserSerializer
+
+
+class UserViewSet(viewsets.ModelViewSet):
+    """CRUD de usuarios."""
+
+    queryset = User.objects.all()
+    serializer_class = UserSerializer
+    pagination_class = UserPagination
