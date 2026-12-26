@@ -25,3 +25,21 @@ class User(models.Model):
 
     def __str__(self):
         return self.username
+
+class UserGenre(models.Model):
+    """Género musical favorito de un usuario."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='genres')
+    # La collation por defecto de MySQL ignora las tildes y trataría 'electrónica'
+    # y 'electronica' como el mismo género; la binaria los distingue
+    genre = models.CharField(max_length=50, db_collation='utf8mb4_bin')
+
+    class Meta:
+        db_table = 'user_genres'
+        ordering = ['genre']
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'genre'], name='unique_user_genre'),
+        ]
+
+    def __str__(self):
+        return self.genre
