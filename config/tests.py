@@ -19,3 +19,7 @@ class SystemTests(APITestCase):
         r = self.client.get('/no-existe/')
         self.assertEqual(r.status_code, 404)
         self.assertEqual(r.json(), {'detail': 'No encontrado.'})
+        
+    def test_el_navegador_tambien_recibe_json(self):
+        r = self.client.get('/health/', HTTP_ACCEPT='text/html,*/*;q=0.8')
+        self.assertEqual(r.headers['Content-Type'], 'application/json')

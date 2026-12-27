@@ -119,6 +119,8 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 REST_FRAMEWORK = {
     # Solo se acepta JSON en el cuerpo de las peticiones
     'DEFAULT_PARSER_CLASSES': ['rest_framework.parsers.JSONParser'],
+    # Las respuestas son siempre JSON, también desde el navegador
+    'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],    
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',    
     'EXCEPTION_HANDLER': 'config.exceptions.api_exception_handler',
     'TEST_REQUEST_DEFAULT_FORMAT': 'json',
