@@ -5,8 +5,18 @@ from django.http import Http404
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import exception_handler
+from music.exceptions import (SpotifyBadRequest, SpotifyError, SpotifyNotFound,
+                              SpotifyRateLimit, SpotifyTimeout)
 
 logger = logging.getLogger(__name__)
+
+# Código HTTP de cada error de Spotify; los demás son 502 (falla el servicio externo)
+SPOTIFY_STATUS = {
+    SpotifyBadRequest: 400,
+    SpotifyNotFound: 404,
+    SpotifyRateLimit: 503,
+    SpotifyTimeout: 504,
+}
 
 
 def only_duplicates(exc):
@@ -33,6 +43,15 @@ def api_exception_handler(exc, context):
     if isinstance(exc, DatabaseError):
         logger.error('Error de base de datos en %s', path, exc_info=exc)
         return Response({'detail': 'Error de base de datos'}, status=503)
+
+    if isinstance(exc, SpotifyError):
+        status = SPOTIFY_STATUS.get(type(exc), 502)
+        if status >= 500:
+            logger.error('Error de Spotify en %s: %s', path, exc, exc_info=exc)
+        headers = None
+        if isinstance(exc, SpotifyRateLimit):
+            headers = {'Retry-After': exc.retry_after}
+        return Response({'detail': str(exc)}, status=status, headers=headers)
 
     response = exception_handler(exc, context)
     if isinstance(exc, ValidationError) and only_duplicates(exc):
