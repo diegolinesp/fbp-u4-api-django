@@ -11,3 +11,5 @@ urlpatterns = [
     path('', include('users.urls')),
     path('', include('music.urls')),
 ]
+
+handler404 = 'config.views.not_found'
