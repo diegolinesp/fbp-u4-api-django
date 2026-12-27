@@ -16,6 +16,7 @@ from .serializers import (ArtistSerializer, FavoriteArtistSerializer,
                           FavoritesQuerySerializer, FavoriteTrackSerializer,
                           SearchQuerySerializer, TrackSerializer)
 
+
 def search(request, kind, serializer_class):
     """Valida los parámetros de la URL y devuelve los resultados de Spotify."""
     query = SearchQuerySerializer(data=request.query_params)
@@ -54,7 +55,7 @@ class SpotifyArtistView(APIView):
     @extend_schema(responses=ArtistSerializer)
     def get(self, request, artist_id):
         return Response(ArtistSerializer(spotify_client.get_artist(artist_id)).data)
-    
+
 
 class FavoriteListView(generics.ListCreateAPIView):
     """Base para listar y añadir favoritos. Las subclases concretan el tipo."""

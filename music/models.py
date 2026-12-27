@@ -1,4 +1,5 @@
 from django.db import models
+
 from users.models import User
 
 
@@ -36,7 +37,7 @@ class Track(models.Model):
 
     def __str__(self):
         return self.name
-    
+
 
 class Favorite(models.Model):
     """Campos comunes de los favoritos. Al ser abstracto, no crea ninguna tabla."""

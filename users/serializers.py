@@ -11,6 +11,7 @@ class UserSerializer(serializers.ModelSerializer):
         # Sin este default, DRF conservaría el valor anterior
         extra_kwargs = {'full_name': {'default': None}}
 
+
 class PreferencesSerializer(serializers.Serializer):
     user_id = serializers.IntegerField(read_only=True)
     genres = serializers.ListField(child=serializers.CharField(max_length=50),

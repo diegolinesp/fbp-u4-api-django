@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
-from .models import Artist, Track
 from .converters import SpotifyIdConverter
+from .models import Artist, Track
 
 
 # El mismo formato que se exige en las rutas
