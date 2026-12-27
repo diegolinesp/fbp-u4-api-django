@@ -127,7 +127,7 @@ POST /users/1/favorites/artists/
 {"artist_id": "1dfeR4HaWDbWqFHLkxsg1d"}
 ```
 
-- Las rutas terminan en `/` y la API solo acepta JSON.
+- Las rutas terminan en `/` y la API solo acepta y devuelve JSON.
 - Los favoritos se sirven desde la base de datos. Con `?refresh=true` se actualizan antes
   desde Spotify.
 - Las búsquedas admiten un `limit` de 1 a 10, el máximo que permite Spotify.
