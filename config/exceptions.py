@@ -3,7 +3,9 @@ import logging
 from django.db import DatabaseError, IntegrityError
 from django.http import Http404
 from rest_framework.exceptions import APIException, NotFound, ValidationError
+from rest_framework.response import Response
 from rest_framework.views import exception_handler
+
 from music.exceptions import (SpotifyBadRequest, SpotifyError, SpotifyNotFound,
                               SpotifyRateLimit, SpotifyTimeout)
 
