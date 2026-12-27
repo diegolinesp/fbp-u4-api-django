@@ -16,6 +16,7 @@ class HealthView(APIView):
             cursor.execute('SELECT 1')
         return Response({'status': 'ok', 'database': True})
 
+
 def not_found(request, exception):
     """Respuesta para las rutas que no existen."""
     return JsonResponse({'detail': 'No encontrado.'}, status=404)
