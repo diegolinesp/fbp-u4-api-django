@@ -60,36 +60,24 @@ python manage.py runserver
 
 ## Estructura
 ```
-├── config/                      # Configuración del proyecto
-│   ├── settings.py              # Ajustes, leídos de .env
-│   ├── urls.py                  # Incluye las rutas de cada app
-│   ├── views.py                 # Estado de la API y 404 en JSON
-│   ├── exceptions.py            # Traduce las excepciones a códigos HTTP
-│   └── tests.py
-├── users/                       # Usuarios y preferencias
-│   ├── models.py                # User, UserGenre
-│   ├── serializers.py           # Validación y conversión a JSON
-│   ├── pagination.py
-│   ├── views.py
-│   ├── urls.py
-│   ├── migrations/
+├── config/                  # Ajustes, rutas principales y estado de la API
+│   └── exceptions.py        # Traduce las excepciones a códigos HTTP
+├── users/                   # Usuarios y preferencias
 │   └── tests/
-├── music/                       # Spotify y favoritos
-│   ├── models.py                # Artist, Track, FavoriteTrack, FavoriteArtist
-│   ├── spotify_client.py        # Cliente de la Web API de Spotify
-│   ├── exceptions.py            # Errores del cliente de Spotify
-│   ├── converters.py            # Formato de los IDs de Spotify en las rutas
-│   ├── serializers.py
-│   ├── views.py
-│   ├── urls.py
-│   ├── migrations/
+├── music/                   # Spotify y favoritos
+│   ├── spotify_client.py    # Cliente de la Web API de Spotify
+│   ├── exceptions.py        # Errores del cliente de Spotify
+│   ├── converters.py        # Formato de los IDs de Spotify en las rutas
 │   └── tests/
 ├── .env.example
 ├── manage.py
 └── requirements.txt
 ```
+Cada app tiene sus propios modelos, serializers, vistas, rutas y migraciones.
 
 ## Endpoints
+`{tipo}` puede ser `tracks` (canciones) o `artists` (artistas).
+
 | Método | Ruta | Descripción |
 |---|---|---|
 | GET | `/health/` | Estado de la API y de MySQL |
@@ -101,36 +89,14 @@ python manage.py runserver
 | DELETE | `/users/{id}/` | Elimina un usuario, sus preferencias y sus favoritos |
 | GET | `/users/{id}/preferences/` | Géneros favoritos del usuario |
 | PUT | `/users/{id}/preferences/` | Sustituye los géneros favoritos |
-| POST | `/users/{id}/favorites/tracks/` | Añade una canción favorita (validada en Spotify) |
-| GET | `/users/{id}/favorites/tracks/` | Lista las canciones favoritas |
-| DELETE | `/users/{id}/favorites/tracks/{track_id}/` | Quita una canción favorita |
-| POST | `/users/{id}/favorites/artists/` | Añade un artista favorito (validado en Spotify) |
-| GET | `/users/{id}/favorites/artists/` | Lista los artistas favoritos |
-| DELETE | `/users/{id}/favorites/artists/{artist_id}/` | Quita un artista favorito |
-| GET | `/spotify/search/tracks/` | Busca canciones en Spotify (`q`, `limit`) |
-| GET | `/spotify/search/artists/` | Busca artistas en Spotify (`q`, `limit`) |
-| GET | `/spotify/tracks/{track_id}/` | Datos de una canción |
-| GET | `/spotify/artists/{artist_id}/` | Datos de un artista |
+| GET | `/users/{id}/favorites/{tipo}/` | Lista los favoritos (`refresh=true` los actualiza desde Spotify) |
+| POST | `/users/{id}/favorites/{tipo}/` | Añade un favorito (validado en Spotify) |
+| DELETE | `/users/{id}/favorites/{tipo}/{spotify_id}/` | Quita un favorito |
+| GET | `/spotify/search/{tipo}/` | Busca en Spotify (`q`, `limit` de 1 a 10) |
+| GET | `/spotify/{tipo}/{spotify_id}/` | Datos de una canción o un artista |
 
-Ejemplos de cuerpo:
-```
-POST /users/
-{"username": "ana_99", "email": "ana@example.com", "full_name": "Ana López"}
-
-PUT /users/1/preferences/
-{"genres": ["rock", "jazz"]}
-
-POST /users/1/favorites/tracks/
-{"track_id": "4u7EnebtmKWzUH433cf5Qv"}
-
-POST /users/1/favorites/artists/
-{"artist_id": "1dfeR4HaWDbWqFHLkxsg1d"}
-```
-
-- Las rutas terminan en `/` y la API solo acepta y devuelve JSON.
-- Los favoritos se sirven desde la base de datos. Con `?refresh=true` se actualizan antes
-  desde Spotify.
-- Las búsquedas admiten un `limit` de 1 a 10, el máximo que permite Spotify.
+Las rutas terminan en `/` y la API solo acepta y devuelve JSON. El cuerpo de cada petición
+se puede consultar y probar en Swagger (`/docs/`).
 
 ## Códigos de respuesta
 | Código | Significado |
@@ -145,9 +111,8 @@ POST /users/1/favorites/artists/
 
 ## Pruebas
 ```bash
-python manage.py test                # todos los tests
-python manage.py test users          # solo una app
+python manage.py test
 ```
-Django crea una base de datos temporal, así que MySQL debe estar en ejecución y el usuario
-necesita permiso para crearla. Las respuestas de Spotify están simuladas: no se usa internet
-ni las credenciales. Los tracebacks que aparecen corresponden a los errores simulados.
+Usan una base de datos temporal, así que MySQL debe estar en ejecución y el usuario necesita
+permiso para crearla. Las respuestas de Spotify están simuladas. Los tracebacks que aparecen
+son de los errores simulados.
