@@ -2,8 +2,7 @@ import logging
 
 from django.db import DatabaseError, IntegrityError
 from django.http import Http404
-from rest_framework.exceptions import NotFound, ValidationError
-from rest_framework.response import Response
+from rest_framework.exceptions import APIException, NotFound, ValidationError
 from rest_framework.views import exception_handler
 from music.exceptions import (SpotifyBadRequest, SpotifyError, SpotifyNotFound,
                               SpotifyRateLimit, SpotifyTimeout)
@@ -17,6 +16,14 @@ SPOTIFY_STATUS = {
     SpotifyRateLimit: 503,
     SpotifyTimeout: 504,
 }
+
+
+class Conflict(APIException):
+    """Error 409: DRF no trae una excepción para los conflictos."""
+
+    status_code = 409
+    default_detail = 'Conflicto con datos ya existentes'
+    default_code = 'conflict'
 
 
 def only_duplicates(exc):
