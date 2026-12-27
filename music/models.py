@@ -1,4 +1,5 @@
 from django.db import models
+from users.models import User
 
 
 class Artist(models.Model):
@@ -35,3 +36,40 @@ class Track(models.Model):
 
     def __str__(self):
         return self.name
+    
+
+class Favorite(models.Model):
+    """Campos comunes de los favoritos. Al ser abstracto, no crea ninguna tabla."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    added_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        abstract = True
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'item'], name='unique_%(class)s'),
+        ]
+
+    def __str__(self):
+        return f'{self.user} - {self.item}'
+
+
+class FavoriteTrack(Favorite):
+    """Canción favorita de un usuario."""
+
+    # PROTECT impide borrar de la caché una canción que alguien tiene en favoritos
+    item = models.ForeignKey(Track, on_delete=models.PROTECT, related_name='favorites',
+                             db_column='track_id')
+
+    class Meta(Favorite.Meta):
+        db_table = 'user_favorite_tracks'
+
+
+class FavoriteArtist(Favorite):
+    """Artista favorito de un usuario."""
+
+    item = models.ForeignKey(Artist, on_delete=models.PROTECT, related_name='favorites',
+                             db_column='artist_id')
+
+    class Meta(Favorite.Meta):
+        db_table = 'user_favorite_artists'
